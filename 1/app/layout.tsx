@@ -1,5 +1,6 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import { indexable, siteUrl } from '@/lib/site'
 import { store } from '@/lib/store'
 import './globals.css'
 
@@ -20,19 +21,24 @@ const title = store.brand + ' | قطّاعة ومبشرة يدوية بثلاث 
 const description =
   'قطّع الخضار إلى شرائح، وابشر الجزر والجبن بثلاث شفرات قابلة للتبديل. اكتشف قطّاعة فورما اليدوية واطلبها مباشرة من دون حساب.'
 export const metadata: Metadata = {
-  title,
+  title: { default: title, template: '%s | ' + store.brand },
   description,
-  alternates: process.env.SITE_URL ? { canonical: process.env.SITE_URL } : undefined,
-  metadataBase: new URL(process.env.SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(siteUrl ?? 'http://localhost:3000'),
+  applicationName: store.brand,
+  formatDetection: { telephone: false },
   openGraph: {
     title,
     description,
+    siteName: store.brand,
     locale: 'ar_MA',
     type: 'website',
-    images: [{ url: '/images/kitchen.webp', width: 1254, height: 1254, alt: store.product }],
+    images: [{ url: '/images/share.jpg', width: 1200, height: 630, alt: store.product }],
   },
-  robots: process.env.SITE_URL ? undefined : { index: false, follow: false },
+  twitter: { card: 'summary_large_image' },
+  robots: indexable ? undefined : { index: false, follow: false },
 }
+export const viewport: Viewport = { themeColor: '#faf7f2' }
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={arabic.variable + ' ' + digits.variable}>

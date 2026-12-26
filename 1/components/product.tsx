@@ -2,44 +2,39 @@
 
 import Image from 'next/image'
 import { useId, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, Plus, X } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
-import { store, money, shipping } from '@/lib/store'
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Plus,
+  X,
+  Truck,
+  Banknote,
+  PhoneCall,
+} from 'lucide-react'
+import { deliveryLabel, money, payment, shipping, specifications, store } from '@/lib/store'
 import { Quantity, useCart } from './cart'
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
+export function Panel({
+  src,
+  index,
+  alt,
+  sizes,
 }: {
-  children: ReactNode
-  className?: string
-  delay?: number
+  src: 'drums' | 'steps'
+  index: number
+  alt: string
+  sizes: string
 }) {
-  const reduced = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      initial={false}
-      whileInView={reduced ? undefined : { y: [14, 0], opacity: [0.55, 1] }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6, ease: 'easeOut', delay }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-export function Panel({ src, index, alt }: { src: 'drums' | 'steps'; index: number; alt: string }) {
   return (
     <div className="photo-panel">
       <Image
-        src={'/images/' + src + '.webp'}
-        width={2172}
+        src={'/images/' + src + '-' + (index + 1) + '.webp'}
+        width={724}
         height={724}
-        unoptimized
+        sizes={sizes}
         alt={alt}
-        style={{ left: -100 * index + '%' }}
       />
     </div>
   )
@@ -69,7 +64,12 @@ export function HowItWorks() {
       <div className="wrap split section">
         <div className="step-photo" aria-live="polite">
           <div key={step} className="swap">
-            <Panel src="steps" index={step} alt={steps[step][2]} />
+            <Panel
+              src="steps"
+              index={step}
+              alt={steps[step][2]}
+              sizes="(max-width: 760px) 90vw, 42vw"
+            />
           </div>
         </div>
         <div className="step-copy">
@@ -79,7 +79,7 @@ export function HowItWorks() {
             {steps.map(([title, body], i) => (
               <li key={title}>
                 <button aria-pressed={step === i} onClick={() => setStep(i)}>
-                  <span className="step-number">{['١', '٢', '٣'][i]}</span>
+                  <span className="step-number">{i + 1}</span>
                   <span>{title}</span>
                   <ArrowLeft size={21} />
                 </button>
@@ -124,8 +124,9 @@ const photos = [
   'شفرة البشر الخشن مع الجزر',
   'شفرة البشر الناعم مع الجبن',
 ]
-function GalleryImage({ index }: { index: number }) {
-  if (index >= 2) return <Panel src="drums" index={index - 2} alt={photos[index]} />
+function GalleryImage({ index, sizes, alt }: { index: number; sizes: string; alt?: string }) {
+  const label = alt ?? photos[index]
+  if (index >= 2) return <Panel src="drums" index={index - 2} alt={label} sizes={sizes} />
   const size = index === 0 ? 1024 : 1254
   return (
     <Image
@@ -133,8 +134,8 @@ function GalleryImage({ index }: { index: number }) {
       src={index === 0 ? '/images/slicer.webp' : '/images/kitchen.webp'}
       width={size}
       height={size}
-      alt={photos[index]}
-      unoptimized
+      sizes={sizes}
+      alt={label}
     />
   )
 }
@@ -142,6 +143,7 @@ function GalleryImage({ index }: { index: number }) {
 function Gallery() {
   const [index, setIndex] = useState(0)
   const zoom = useRef<HTMLDialogElement>(null)
+  const [zoomed, setZoomed] = useState(false)
   const start = useRef(0)
   function move(amount: number) {
     setIndex((current) => (current + amount + photos.length) % photos.length)
@@ -175,10 +177,13 @@ function Gallery() {
         <button
           className="w-full zoom"
           aria-label={'تكبير صورة ' + photos[index]}
-          onClick={() => zoom.current?.showModal()}
+          onClick={() => {
+            setZoomed(true)
+            zoom.current?.showModal()
+          }}
         >
           <span className="swap block" key={index}>
-            <GalleryImage index={index} />
+            <GalleryImage index={index} sizes="(max-width: 760px) 90vw, 45vw" />
           </span>
           <Maximize2 size={18} className="expand" />
         </button>
@@ -192,7 +197,7 @@ function Gallery() {
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
           >
-            <GalleryImage index={i} />
+            <GalleryImage index={i} sizes="120px" alt="" />
           </button>
         ))}
       </div>
@@ -203,6 +208,7 @@ function Gallery() {
         className="lightbox"
         ref={zoom}
         aria-label="صورة مكبّرة للمنتج"
+        onClose={() => setZoomed(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) zoom.current?.close()
         }}
@@ -216,7 +222,7 @@ function Gallery() {
             <X />
           </button>
           <div key={index} className="swap">
-            <GalleryImage index={index} />
+            {zoomed && <GalleryImage index={index} sizes="95vw" />}
           </div>
           {arrows}
         </div>
@@ -235,12 +241,25 @@ export function Purchase() {
       <div className="purchase-info">
         <p className="eyebrow">تفاصيل المنتج</p>
         <h2>{store.product}</h2>
+        <p className="copy">قطّع الخضار وابشر الجبن بثلاث شفرات تتبدّل حسب الوصفة.</p>
         {store.price !== null && (
           <p className="price" aria-live="polite">
             {money(store.price * amount)}
           </p>
         )}
-        <p className="copy">قطّع الخضار وابشر الجبن بثلاث شفرات تتبدّل حسب الوصفة.</p>
+        <ul className="assurances">
+          <li>
+            <Truck size={20} /> التوصيل: {deliveryLabel()}
+          </li>
+          {store.cashOnDelivery && (
+            <li>
+              <Banknote size={20} /> الدفع نقداً عند الاستلام
+            </li>
+          )}
+          <li>
+            <PhoneCall size={20} /> نتصل بك لتأكيد الطلب قبل الإرسال
+          </li>
+        </ul>
         <div id="purchase-actions">
           <Quantity value={amount} change={setQuantity} />
           <button
@@ -257,23 +276,16 @@ export function Purchase() {
         <Accordion title="ماذا تتضمن العلبة؟">{store.included}</Accordion>
         <Accordion title="مواصفات القطّاعة">
           <dl>
-            <div>
-              <dt>طريقة التشغيل</dt>
-              <dd>مقبض دوّار يدوي</dd>
-            </div>
-            <div>
-              <dt>عدد الشفرات</dt>
-              <dd>ثلاث شفرات قابلة للتبديل</dd>
-            </div>
-            <div>
-              <dt>اللون</dt>
-              <dd>فحمي بلمسات برتقالية</dd>
-            </div>
+            {specifications.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
         </Accordion>
         <Accordion title="التوصيل والدفع">
-          {shipping()}{' '}
-          {store.cashOnDelivery ? 'الدفع نقداً عند الاستلام.' : 'نؤكد معك طريقة الدفع عند التواصل.'}
+          {shipping()} {payment()}
         </Accordion>
       </div>
     </section>

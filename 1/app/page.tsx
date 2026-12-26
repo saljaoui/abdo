@@ -1,18 +1,16 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
-import {
-  ArrowLeft,
-  ArrowUp,
-  CirclePlay,
-  Leaf,
-  RefreshCw,
-  PlugZap,
-  Layers,
-  MessageCircle,
-} from 'lucide-react'
-import { Brand } from '@/components/brand'
+import { ArrowLeft, CirclePlay, Leaf, RefreshCw, PlugZap, Layers } from 'lucide-react'
+import { ConsentBanner, TrackView } from '@/components/analytics'
 import { OrderButton, Storefront } from '@/components/cart'
-import { Accordion, HowItWorks, Panel, Purchase, Reveal } from '@/components/product'
-import { navigation, store, whatsAppLink, shipping, money } from '@/lib/store'
+import { Accordion, HowItWorks, Panel, Purchase } from '@/components/product'
+import { DemoBanner, Footer } from '@/components/shell'
+import { indexable, siteUrl } from '@/lib/site'
+import { deliveryLabel, money, payment, shipping, store } from '@/lib/store'
+
+// Time allowed for the order action, including the notification sent after the response.
+export const maxDuration = 30
+export const metadata: Metadata = { alternates: { canonical: siteUrl ? '/' : undefined } }
 
 const drums = [
   ['شرائح رقيقة', 'للخيار والبطاطس والكوسة', 'شفرة التقطيع بجانب شرائح الخيار'],
@@ -25,7 +23,7 @@ function Hero() {
     <section className="hero" aria-labelledby="headline">
       <div className="hero-stage">
         <div className="hero-copy">
-          <p className="eyebrow">قطّاعة ومبشرة يدوية ٣ في ١</p>
+          <p className="eyebrow">قطّاعة ومبشرة يدوية 3 في 1</p>
           <h1 id="headline">
             حضّر أطباقك <em>بسهولة،</em>
             <br /> واستمتع بكل لحظة
@@ -34,7 +32,15 @@ function Hero() {
           <p className="dek">
             قطّع وابشر مكوناتك المفضلة بسهولة باستخدام أداة واحدة بتصميم عملي وأنيق.
           </p>
-          {store.price !== null && <p className="price">{money(store.price)}</p>}
+          {store.price !== null && (
+            <p className="hero-price">
+              <strong>{money(store.price)}</strong>
+              <span>
+                التوصيل: {deliveryLabel()}
+                {store.cashOnDelivery && ' · الدفع عند الاستلام'}
+              </span>
+            </p>
+          )}
           <div className="hero-actions flex items-center">
             <OrderButton />
             <a className="watch" href="#how-it-works">
@@ -50,8 +56,9 @@ function Hero() {
             alt=""
             width={1536}
             height={1024}
+            sizes="(max-width: 760px) 100vw, 71vw"
             preload
-            unoptimized
+            fetchPriority="high"
           />
           <div className="product-shot">
             <span className="contact base-shadow" />
@@ -60,8 +67,9 @@ function Hero() {
               src="/images/slicer.webp"
               width={1024}
               height={1024}
+              sizes="(max-width: 760px) 88vw, 50vw"
               preload
-              unoptimized
+              fetchPriority="high"
               alt="قطّاعة فورما بلون فحمي ومقبض برتقالي، وإلى جانبها الشفرات الأسطوانية الثلاث"
             />
           </div>
@@ -72,7 +80,7 @@ function Hero() {
 }
 
 const benefits = [
-  [Layers, '٣ شفرات مختلفة', 'للتقطيع والبشر'],
+  [Layers, '3 شفرات مختلفة', 'للتقطيع والبشر'],
   [RefreshCw, 'تبديل سهل', 'من شفرة إلى أخرى'],
   [PlugZap, 'تشغيل يدوي', 'من دون كهرباء'],
   [Leaf, 'تحضير يومي', 'لسلطات وأطباق طازجة'],
@@ -97,7 +105,7 @@ function Features() {
   return (
     <section className="features section" id="features">
       <div className="wrap">
-        <Reveal className="section-heading">
+        <div className="section-heading reveal">
           <div>
             <p className="eyebrow">الشفرات القابلة للتبديل</p>
             <h2>ثلاث شفرات، خيارات أكثر</h2>
@@ -105,16 +113,16 @@ function Features() {
           <a className="text-link" href="#how-it-works">
             كيف أبدّل الشفرة؟ <ArrowLeft size={18} />
           </a>
-        </Reveal>
+        </div>
         <div className="drum-grid">
           {drums.map(([title, caption, alt], i) => (
-            <Reveal key={title} delay={i * 0.08}>
-              <Panel src="drums" index={i} alt={alt} />
+            <div key={title} className="reveal">
+              <Panel src="drums" index={i} alt={alt} sizes="(max-width: 760px) 42vw, 30vw" />
               <div className="drum-caption">
                 <h3>{title}</h3>
                 <p>{caption}</p>
               </div>
-            </Reveal>
+            </div>
           ))}
         </div>
       </div>
@@ -129,12 +137,12 @@ function Introduction() {
         <Image
           src="/images/kitchen.webp"
           alt="شرائح خيار تتساقط من قطّاعة فورما في صحن سلطة على سطح المطبخ"
-          unoptimized
+          sizes="(max-width: 760px) 100vw, 50vw"
           width={1254}
           height={1254}
         />
       </div>
-      <Reveal className="intro-text">
+      <div className="intro-text reveal">
         <p className="eyebrow">فورما في مطبخك</p>
         <h2>
           أداة واحدة،
@@ -148,7 +156,7 @@ function Introduction() {
         <a className="text-link" href="#shop">
           اكتشف تفاصيل القطّاعة <ArrowLeft size={20} />
         </a>
-      </Reveal>
+      </div>
     </section>
   )
 }
@@ -172,14 +180,11 @@ function FAQ() {
           لا، تعمل يدوياً. يكفي أن تدير المقبض لتدور الشفرة.
         </Accordion>
         <Accordion title="كيف أطلب القطّاعة؟">
-          اضغط على «اطلب الآن»، واختر الكمية وأدخل بيانات التوصيل، ثم اضغط على «تأكيد الطلب». لا
-          تحتاج إلى حساب.
+          اضغط على «اطلب الآن»، واختر الكمية وأدخل اسمك وهاتفك وعنوانك، ثم اضغط على «تأكيد الطلب».
+          لا تحتاج إلى حساب، ونتصل بك لتأكيد التفاصيل قبل الإرسال.
         </Accordion>
         <Accordion title="ما تكلفة التوصيل وكيف أدفع؟">
-          {shipping()}{' '}
-          {store.cashOnDelivery
-            ? 'يمكنك الدفع نقداً عند الاستلام.'
-            : 'نتفق معك على طريقة الدفع عند التواصل معك.'}
+          {shipping()} {payment()}
         </Accordion>
         {store.returns && <Accordion title="كيف أرجع المنتج؟">{store.returns}</Accordion>}
       </div>
@@ -187,65 +192,92 @@ function FAQ() {
   )
 }
 
-function Footer() {
-  const link = whatsAppLink(1)
+const orderSteps = [
+  ['املأ بياناتك', 'الاسم والهاتف والمدينة والعنوان، من دون إنشاء حساب.'],
+  ['نتصل بك للتأكيد', 'نراجع معك العنوان والكمية قبل إرسال الطلب.'],
+  [
+    'تتوصّل بطلبك',
+    store.cashOnDelivery ? 'تدفع نقداً عند الاستلام.' : 'بطريقة الدفع التي اتفقنا عليها.',
+  ],
+]
+function Ordering() {
   return (
-    <footer>
+    <section className="ordering section" aria-labelledby="ordering-title">
       <div className="wrap">
-        <div className="footer-grid">
-          <div>
-            <Brand />
-            {store.email && (
-              <a className="contact-link" href={'mailto:' + store.email}>
-                راسلنا عبر البريد الإلكتروني
-              </a>
-            )}
-            {link && (
-              <a className="contact-link" href={link}>
-                <MessageCircle size={18} /> تواصل عبر واتساب
-              </a>
-            )}
-          </div>
-          <nav aria-label="روابط المتجر">
-            {navigation.map(([text, url]) => (
-              <a key={url} href={url}>
-                {text}
-              </a>
-            ))}
-            <a href="#shop">تفاصيل المنتج</a>
-          </nav>
-          <div>
-            <Accordion title="التوصيل">{shipping()}</Accordion>
-            {store.returns && <Accordion title="سياسة الإرجاع">{store.returns}</Accordion>}
-            <Accordion title="سياسة الخصوصية">{store.privacy}</Accordion>
-          </div>
-        </div>
-        <div className="footer-end flex items-center justify-between">
-          <span>
-            © {store.brand} {new Date().getFullYear()}
-          </span>
-          <a href="#top">
-            العودة للأعلى <ArrowUp size={16} />
-          </a>
-        </div>
+        <p className="eyebrow">طلب بسيط وواضح</p>
+        <h2 id="ordering-title">كيف يصلك طلبك؟</h2>
+        <ol>
+          {orderSteps.map(([title, body], i) => (
+            <li key={title}>
+              <span className="step-number">{i + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-    </footer>
+    </section>
+  )
+}
+
+/** Only facts shown on the page. No rating or review is claimed. */
+function StructuredData() {
+  if (!indexable || !siteUrl || store.price === null) return null
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: store.product,
+    description: store.included,
+    image: ['slicer.webp', 'kitchen.webp'].map((file) => siteUrl + '/images/' + file),
+    brand: { '@type': 'Brand', name: store.brand },
+    offers: {
+      '@type': 'Offer',
+      url: siteUrl,
+      price: (store.price / 100).toFixed(2),
+      priceCurrency: store.currency,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      ...(store.delivery !== null && {
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: (store.delivery / 100).toFixed(2),
+            currency: store.currency,
+          },
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MA' },
+        },
+      }),
+    },
+  }
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
   )
 }
 
 export default function Home() {
   return (
-    <Storefront>
-      <main id="main">
-        <Hero />
-        <Benefits />
-        <Introduction />
-        <Features />
-        <HowItWorks />
-        <Purchase />
-        <FAQ />
-      </main>
-      <Footer />
-    </Storefront>
+    <>
+      <StructuredData />
+      <DemoBanner />
+      <Storefront>
+        <main id="main">
+          <Hero />
+          <Benefits />
+          <Introduction />
+          <Features />
+          <HowItWorks />
+          <Purchase />
+          <Ordering />
+          <FAQ />
+        </main>
+        <Footer />
+      </Storefront>
+      <ConsentBanner />
+      <TrackView />
+    </>
   )
 }

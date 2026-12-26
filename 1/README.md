@@ -1,46 +1,65 @@
-# متجر فورما
+# Forma store
 
-واجهة عربية باتجاه من اليمين إلى اليسار، مبنية باستخدام Next.js وTypeScript وTailwind وMotion وخط Alexandria المستضاف محلياً.
+Arabic (RTL) single-product store for Morocco: Next.js 16, TypeScript, Tailwind, Supabase PostgreSQL. Customers order without an account. Orders are managed at `/admin` and announced on Telegram.
 
-## التشغيل
+- [Deployment, administrator and Telegram setup](docs/DEPLOYMENT.md)
+- [Launch checklist](docs/LAUNCH-CHECKLIST.md)
+- [Image sources](PHOTOGRAPHY.md)
 
-استخدم Node.js 22.12 أو أحدث مع npm.
+## Run locally
+
+Needs Node.js 22.12+ and Docker.
 
 ```sh
 npm ci
-npm run dev
+npm run db:start   # local Supabase; applies supabase/migrations
+npm run env:dev    # writes .env.local with placeholder values
+npm run dev        # http://localhost:3000
 ```
 
-افتح [المتجر المحلي](http://localhost:3000). لإنشاء نسخة الإنتاج، شغّل `npm run build` ثم `npm start`.
+The placeholder price, delivery cost and policies are not real. A banner says so while `NEXT_PUBLIC_DEMO=true`.
 
-## إعداد المتجر
-
-انسخ [.env.example](.env.example) إلى ملف محلي باسم `.env.local` واضبط القيم المعتمدة. أعد تشغيل خادم التطوير أو أعد بناء نسخة الإنتاج بعد التعديل. جميع المتغيّرات التي تبدأ بـ `NEXT_PUBLIC_` علنية.
-
-| المتغيّر | الاستخدام |
-| --- | --- |
-| `NEXT_PUBLIC_PRICE_MAD` | ثمن القطّاعة الواحدة بالدرهم المغربي. استخدم النقطة لفصل السنتيمات. |
-| `NEXT_PUBLIC_DELIVERY_MAD` | تكلفة التوصيل للطلب بأكمله. أدخل صفراً فقط إذا كان التوصيل مجانياً بالفعل. |
-| `NEXT_PUBLIC_CASH_ON_DELIVERY` | اضبطه على `true` لإتاحة الدفع نقداً عند الاستلام. |
-| `NEXT_PUBLIC_WHATSAPP` | رقم واتساب التجاري الحقيقي بالصيغة الدولية مع رمز البلد من دون مسافات. يظهر زر واتساب عند ضبط رقم صالح من حيث الصيغة. يفتح الزر مسودة طلب بالكمية المختارة ويتولى العميل إرسالها. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | بريد خدمة العملاء، إن وُجد. |
-| `NEXT_PUBLIC_RETURNS_AR` | نص سياسة الإرجاع المعتمدة بالعربية. |
-| `SITE_URL` | رابط المتجر العام لتفعيل الفهرسة وضبط الروابط المرجعية. |
-| `ORDER_DIRECTORY` | مسار خاص على الخادم لحفظ الطلبات. المسار الافتراضي هو `.data/orders`. |
-
-إذا كان الثمن أو رسم التوصيل غير معروف، يُسجَّل الطلب بانتظار تأكيد المجموع مع العميل. يحسب الخادم المبالغ بالسنتيم. راجع [إعدادات المنتج](lib/store.ts) و[مصادر الصور](PHOTOGRAPHY.md) قبل النشر.
-
-## متابعة الطلبات
-
-لكل طلب ملف JSON خاص. يتطابق المرجع المعروض للعميل مع أول ثمانية رموز من اسم الملف. يتولى فريق المتجر متابعة الطلبات يدوياً. لا يرسل الموقع إشعارات تلقائية ولا يخصم أي مبلغ. استخدم خادم Node.js مع مساحة تخزين خاصة ودائمة، وحدّد صلاحيات الوصول ومدة الاحتفاظ بالبيانات. لا تحفظ الطلبات داخل مجلد الملفات العامة. الاستضافة ذات التخزين المؤقت تحتاج إلى مخزن دائم بديل.
-
-## الاختبارات
+To open the local `/admin`, create a user and make it an administrator (replace the email and password):
 
 ```sh
-npm run lint
-npm run build
-npx playwright install chromium
-TEST_ORDERS=1 npm test
+set -a; . ./.env.local; set +a
+curl -s "$SUPABASE_URL/auth/v1/admin/users" -H "apikey: $SUPABASE_SECRET_KEY" \
+  -H "Authorization: Bearer $SUPABASE_SECRET_KEY" -H 'Content-Type: application/json' \
+  -d '{"email":"me@example.com","password":"a-long-password","email_confirm":true}'
+sed 's/owner@example.com/me@example.com/' supabase/setup/create-admin.sql \
+  | docker exec -i supabase_db_forma-store psql -U postgres
 ```
 
-يشغّل Playwright نسخة الإنتاج على المنفذ 3100 ويحفظ الطلبات التجريبية في `.data/tests`. يمكن ضبط `CHROME_PATH` لاستخدام متصفح كروم المثبّت. استخدم `TEST_ORDERS=1` في بيئة اختبار معزولة فقط.
+## How an order works
+
+1. The browser checks the form, then sends it to the server action in `app/orders.ts`.
+2. The server validates again with Zod, applies the rate limit and optional bot check, and takes prices from its own settings. A price sent by the browser is never used.
+3. `place_order()` saves the order and its pending notification in one transaction. Repeated submissions return the first order.
+4. After the reply is sent, the notification is delivered. Failures are retried with growing delays, up to 12 attempts, and shown in the dashboard. The order is safe either way.
+
+A notification can rarely arrive twice if Telegram accepts it but its reply is lost. That is deliberate: a repeat is better than a missed order.
+
+## Where things are
+
+| Path | Purpose |
+| --- | --- |
+| `lib/store.ts` | Product name, specifications, prices, delivery text |
+| `.env.example` | Every setting, explained |
+| `app/orders.ts`, `lib/checkout.ts` | Ordering and validation |
+| `app/admin` | Dashboard, order page, CSV export |
+| `lib/server` | Server-only code: database, notifications, protection |
+| `supabase/migrations` | Tables, access policies and database functions |
+| `lib/analytics.ts` | Optional GA4, Meta and TikTok events |
+
+After changing a migration: `npx supabase@3.8.0 db reset` (erases **local** data), then `npm run db:types`.
+
+## Tests
+
+```sh
+npm run typecheck && npm run lint
+npm run db:start && npm run env:test && npm run build:test
+npx playwright install chromium   # or set CHROME_PATH
+npm test
+```
+
+Tests use the local database and a stand-in for Telegram. They refuse to run against a remote project. `build:test` contains placeholder prices: run `npm run build` before using `npm start` for anything else.

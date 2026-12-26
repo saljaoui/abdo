@@ -1,6 +1,6 @@
 # Forma photography
 
-The transparent hero and gallery cutout in `public/images/slicer.webp` is a web export of the supplied PNG. The four supporting images in `public/images/` use the built-in ImageGen tool. Their file names match the prompt headings below, with a .webp extension. Check the illustrative scenes against a production sample before launch.
+The transparent hero and gallery cutout in `public/images/slicer.webp` is a web export of the supplied PNG. The supporting images use the built-in ImageGen tool. Their file names match the prompt headings below. The original `drums`, `steps` and unused `counter` files are in `photography/`; the site serves each panel of the first two as a separate square (`drums-1.webp` and so on). `share.jpg` is a crop of `kitchen.webp` for link previews. Check the illustrative scenes against a production sample before launch.
 
 ## counter
 
@@ -16,13 +16,13 @@ Use case: compositing. Photorealistic landscape editorial lifestyle photograph f
 
 ## drums
 
-The three panels are displayed separately using CSS. The original product PNG was the reference.
+The original product PNG was the reference.
 
 Use case: product-mockup. Create a 3:1 very wide panoramic triptych with 3 equal width square photos side by side, edge to edge without any border or gap. High end hand-styled studio food and product photography, realistic. Use the THREE SMALL SHINY METAL DRUM ATTACHMENTS on the bottom right of the reference image, one per photo, preserving their exact individual design, details, gray base flange and gray square peg, chrome cylinder and proportions. Omit the main machine completely. Each photo shows a single drum attachment standing vertically in the center with a little pile of fresh ingredients lying beside its base on a pale warm ivory backdrop. Shot from slightly above. Soft directional daylight and warm long soft shadows falling toward lower right. All drums equal size at 65% of frame height with top and bottom breathing room. Left panel: the MIDDLE attachment with a long straight slicing blade plus a small stack of thin green cucumber rounds and dill. Center panel: the LEFT coarse grater drum with large holes in a row plus a fluffy handful of freshly shredded orange carrots. Right panel: the RIGHT fine grating drum with many tiny holes plus a fluffy mound of finely grated parmesan cheese and a small wedge of parmesan. Minimal, crisp, elegant, soft tonal natural cream background, premium editorial photography, no text, no logos, no labels.
 
 ## steps
 
-The three panels are displayed separately using CSS. The original product PNG was the reference.
+The original product PNG was the reference.
 
 Use case: photorealistic-natural. Art-direct a 3:1 panoramic contact sheet, exactly 3 equal SQUARE photographs side by side with no gaps or borders. Three different extreme CLOSE-UP / detail lifestyle shots of adult hands using this exact rotary vegetable slicer from image 1 (exact product reference, keep charcoal gray shape with identical orange clips, hopper and handle). Crop in tightly on the action in each photo. All in the same sunlit ivory modern natural warm kitchen, soft afternoon sun and shadows, shallow focus, subtle film grain. LEFT SQUARE: detail of the round front opening and an adult hand holding the gray plastic rim of the metal slicing drum, about to slide the cylinder horizontally peg-first into the opening, hand safely on the plastic rim. CENTER SQUARE: closeup detail from above of the top of the tall rectangular charcoal-gray hopper, adult hand placing a long dark green cucumber vertically into the rectangular open top. RIGHT SQUARE: closeup of the left side of the slicer, an adult hand grasping the little orange grip on the black crank handle to turn it, like in the reference. No spare drums in the photos. Natural and authentic, beautiful luxury brand editorial. No text, no watermark, no logos, no graphics.
 

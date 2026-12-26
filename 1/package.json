@@ -5,17 +5,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components lib tests",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:start": "npx -y supabase@3.8.0 start",
+    "db:stop": "npx -y supabase@3.8.0 stop",
+    "db:types": "npx -y supabase@3.8.0 gen types typescript --local --schema public > lib/database.types.ts",
+    "env:dev": "node scripts/local-env.mjs dev",
+    "env:test": "node scripts/local-env.mjs test",
+    "build:test": "node --env-file=.env.test.local node_modules/next/dist/bin/next build",
     "test": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^5.3.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.577.0",
-    "motion": "^14.14.0",
-    "next": "^16.2.0",
+    "next": "^16.5.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sharp": "^0.35.5"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4",
@@ -25,7 +34,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.0",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8",
     "tailwindcss": "^4",
     "typescript": "^5"
